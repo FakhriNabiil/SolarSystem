@@ -1,6 +1,8 @@
 import { useState } from "react";
 
 export default function PropertyInfo({
+  panelOpen,
+  setPanelOpen,
   orbitSpeed,
   setOrbitSpeed,
   rotationSpeed,
@@ -26,8 +28,25 @@ export default function PropertyInfo({
   posZRef,
   rotYRef,
   polyCount,
+  planetScales,
+  setPlanetScales,
 }) {
-  const [panelOpen, setPanelOpen] = useState(true);
+  const [leftPanelOpen, setLeftPanelOpen] = useState(true);
+
+  const handleScaleChange = (axis, val) => {
+    if (selected) {
+      setPlanetScales((prev) => {
+        const currentScale = prev[selected.name] || { x: 1, y: 1, z: 1 };
+        return { ...prev, [selected.name]: { ...currentScale, [axis]: val } };
+      });
+    }
+  };
+
+  const handleResetScale = () => {
+    if (selected) {
+      setPlanetScales((prev) => ({ ...prev, [selected.name]: { x: 1, y: 1, z: 1 } }));
+    }
+  };
 
   const handleResetAll = () => {
     setOrbitSpeed(1);
@@ -41,7 +60,86 @@ export default function PropertyInfo({
 
   return (
     <>
-      {/* === Toggle button untuk panel === */}
+      {/* === Toggle button untuk panel Kiri (Skala) === */}
+      <button
+        onClick={() => setLeftPanelOpen((p) => !p)}
+        className={`absolute top-5 z-10 rounded-lg border border-purple-500 bg-purple-900/80 px-3 py-2 text-xs text-purple-200 transition-all duration-200 hover:bg-purple-800 ${
+          leftPanelOpen ? "left-75" : "left-5"
+        }`}
+      >
+        {leftPanelOpen ? "← Tutup" : "☰ Skala Planet"}
+      </button>
+
+      {/* === Panel Skala di kiri === */}
+      {leftPanelOpen && (
+        <div className="absolute top-0 left-0 z-5 h-full w-70 overflow-y-auto border-r border-purple-500 bg-purple-950/80 p-5 text-white backdrop-blur-sm">
+          <h3 className="mb-4 text-base font-semibold text-purple-200">
+            📏 Skala Planet
+          </h3>
+          
+          {!selected ? (
+            <p className="text-sm text-gray-400">Pilih planet terlebih dahulu untuk mengubah skalanya.</p>
+          ) : (
+            <>
+              <p className="mb-4 text-sm text-purple-200 font-bold">{selected.name}</p>
+              
+              <div className="mb-5">
+                <label className="mb-1.5 block text-xs text-gray-300">
+                  Skala X: {(planetScales[selected.name]?.x || 1).toFixed(1)}x
+                </label>
+                <input
+                  type="range"
+                  min="0.1"
+                  max="10"
+                  step="0.1"
+                  value={planetScales[selected.name]?.x || 1}
+                  onChange={(e) => handleScaleChange("x", parseFloat(e.target.value))}
+                  className="w-full accent-purple-500"
+                />
+              </div>
+
+              <div className="mb-5">
+                <label className="mb-1.5 block text-xs text-gray-300">
+                  Skala Y: {(planetScales[selected.name]?.y || 1).toFixed(1)}x
+                </label>
+                <input
+                  type="range"
+                  min="0.1"
+                  max="10"
+                  step="0.1"
+                  value={planetScales[selected.name]?.y || 1}
+                  onChange={(e) => handleScaleChange("y", parseFloat(e.target.value))}
+                  className="w-full accent-purple-500"
+                />
+              </div>
+
+              <div className="mb-5">
+                <label className="mb-1.5 block text-xs text-gray-300">
+                  Skala Z: {(planetScales[selected.name]?.z || 1).toFixed(1)}x
+                </label>
+                <input
+                  type="range"
+                  min="0.1"
+                  max="10"
+                  step="0.1"
+                  value={planetScales[selected.name]?.z || 1}
+                  onChange={(e) => handleScaleChange("z", parseFloat(e.target.value))}
+                  className="w-full accent-purple-500"
+                />
+              </div>
+
+              <button
+                onClick={handleResetScale}
+                className="mt-2 w-full rounded-md border border-red-800 bg-red-900/60 px-3 py-2 text-xs text-red-200 hover:bg-red-800"
+              >
+                Reset Skala
+              </button>
+            </>
+          )}
+        </div>
+      )}
+
+      {/* === Toggle button untuk panel Kanan === */}
       <button
         onClick={() => setPanelOpen((p) => !p)}
         className={`absolute top-5 z-10 rounded-lg border border-purple-500 bg-purple-900/80 px-3 py-2 text-xs text-purple-200 transition-all duration-200 hover:bg-purple-800 ${
@@ -191,7 +289,7 @@ export default function PropertyInfo({
 
           <button
             onClick={handleResetAll}
-            className="w-full rounded-md border border-sky-800 bg-sky-900 px-3 py-2 text-xs text-purple-200 hover:bg-sky-800"
+            className="mt-2 w-full rounded-md border border-red-800 bg-red-900/60 px-3 py-2 text-xs text-red-200 hover:bg-red-800"
           >
             Reset Default
           </button>
@@ -203,7 +301,7 @@ export default function PropertyInfo({
             }}
             className="my-2 w-full rounded-md border border-sky-800 bg-sky-900 px-3 py-2 text-xs text-purple-200 hover:bg-sky-800"
           >
-            REM
+            STOP
           </button>
         </div>
       )}

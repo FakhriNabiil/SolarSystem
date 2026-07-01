@@ -7,30 +7,18 @@ import Planet from "./Planet";
 import LiveInfoUpdater from "./LiveInfoUpdater";
 import { planetsData } from "../data/planets";
 import PropertyInfo from "./PropertyInfo";
+import LandingPage from "./LandingPage";
+import AudioCaption from "./AudioCaption";
+import IntroCamera from "./IntroCamera";
+import { stopSpeaking } from "../utils/speak";
 
-/**
- * CameraController — dua fase:
- *
- * FASE 1 (fly-to, 80 frame pertama):
- *   Kamera lerp ke offset dekat planet. Pakai FRAME COUNTER bukan
- *   distance threshold -- planet terus bergerak, jadi desiredPos ikut
- *   bergerak, distance threshold tidak pernah tercapai (bug versi lama).
- *
- * FASE 2 (follow, setelah 80 frame):
- *   delta = planetPos(t) − planetPos(t−1)
- *   camera.position += delta  |  controls.target += delta
- *   Sudut & jarak yang user set via drag tetap terjaga.
- *   controls.update() TIDAK dipanggil di sini -- OrbitControls sudah
- *   panggil sendiri di priority 0 sebelum useFrame ini (priority 1).
- *   Kita cukup shift camera + target di atas hasil update OrbitControls.
- */
 function CameraController({ target, controlsRef }) {
   const { camera }   = useThree();
   const arriving     = useRef(true);
   const frameCount   = useRef(0);
   const prevPos      = useRef(new THREE.Vector3());
   const delta        = useRef(new THREE.Vector3());
-  const desiredPos   = useRef(new THREE.Vector3()); // reuse, hindari alokasi tiap frame
+  const desiredPos   = useRef(new THREE.Vector3());
 
   useEffect(() => {
     arriving.current   = true;
@@ -38,8 +26,6 @@ function CameraController({ target, controlsRef }) {
     if (target?.current) prevPos.current.copy(target.current.position);
   }, [target]);
 
-  // priority 1 = jalan SETELAH OrbitControls (priority 0)
-  // drag user sudah diproses OrbitControls sebelum kita masuk sini
   useFrame(() => {
     if (!target?.current || !controlsRef?.current) return;
 
@@ -47,26 +33,24 @@ function CameraController({ target, controlsRef }) {
     const controls  = controlsRef.current;
 
     if (arriving.current) {
-      // --- FASE 1: fly-to ---
+
       frameCount.current++;
       desiredPos.current.set(planetPos.x + 4, planetPos.y + 1, planetPos.z + 1);
       camera.position.lerp(desiredPos.current, 0.08);
       controls.target.lerp(planetPos, 0.1);
-      controls.update(); // perlu di sini karena kita ubah target secara manual
+      controls.update();
 
       if (frameCount.current >= 80) {
         arriving.current = false;
         prevPos.current.copy(planetPos);
       }
     } else {
-      // --- FASE 2: follow via delta shift ---
-      // OrbitControls sudah update camera dari drag user (priority 0)
-      // kita tinggal geser hasil itu sejauh planet bergerak frame ini
+
       delta.current.subVectors(planetPos, prevPos.current);
       camera.position.add(delta.current);
       controls.target.add(delta.current);
       prevPos.current.copy(planetPos);
-      // tidak panggil controls.update() -- akan dipanggil drei di frame berikutnya
+
     }
   });
 
@@ -77,6 +61,16 @@ export default function SolarSystem() {
   const [selected, setSelected] = useState(null);
   const [camTarget, setCamTarget] = useState(null);
   const controlsRef = useRef();
+
+  const [entered, setEntered] = useState(false);
+  const [introPlaying, setIntroPlaying] = useState(false);
+  const [narration, setNarration] = useState(null);
+
+  // State untuk mengontrol apakah panel properti terbuka atau tertutup
+  const [panelOpen, setPanelOpen] = useState(true);
+
+  // State untuk menyimpan skala masing-masing planet
+  const [planetScales, setPlanetScales] = useState({});
 
   // === Property panel state: transformasi & tampilan ===
   const [orbitSpeed, setOrbitSpeed] = useState(1);
@@ -113,12 +107,22 @@ export default function SolarSystem() {
   const handlePlanetClick = (data, ref) => {
     setSelected(data);
     setCamTarget(ref);
+    setNarration({
+      text: data.info,
+      key: `${data.name}-${Date.now()}`,
+    });
+  };
+
+  const handleStart = () => {
+    setEntered(true);
+    setIntroPlaying(true);
   };
 
   const handleClose = () => {
     setSelected(null);
     setCamTarget(null);
-    // Reset pivot OrbitControls ke origin saat panel ditutup
+    setNarration(null);  
+    stopSpeaking();        
     if (controlsRef.current) {
       controlsRef.current.target.set(0, 0, 0);
       controlsRef.current.update();
@@ -145,11 +149,14 @@ export default function SolarSystem() {
             onClick={handlePlanetClick}
             orbitSpeedMultiplier={orbitSpeed}
             rotationSpeedMultiplier={rotationSpeed}
+            scaleMultiplier={planetScales[planet.name] || { x: 1, y: 1, z: 1 }}
           />
         ))}
 
         {/* OrbitControls selalu aktif -- kontrol tidak dimatikan saat planet dipilih */}
-        <OrbitControls ref={controlsRef} enablePan={false} />
+        <OrbitControls ref={controlsRef} enablePan={false} enabled={!introPlaying} />
+
+        <IntroCamera playing={introPlaying} onDone={() => setIntroPlaying(false)} />
 
         <CameraController target={camTarget} controlsRef={controlsRef} />
 
@@ -161,34 +168,52 @@ export default function SolarSystem() {
           />
         )}
       </Canvas>
+      {entered && (
+        <PropertyInfo
+          panelOpen={panelOpen}
+          setPanelOpen={setPanelOpen}
+          orbitSpeed={orbitSpeed}
+          setOrbitSpeed={setOrbitSpeed}
+          rotationSpeed={rotationSpeed}
+          setRotationSpeed={setRotationSpeed}
+          showStars={showStars}
+          setShowStars={setShowStars}
+          ambientIntensity={ambientIntensity}
+          setAmbientIntensity={setAmbientIntensity}
+          sunIntensity={sunIntensity}
+          setSunIntensity={setSunIntensity}
+          lightX={lightX}
+          setLightX={setLightX}
+          lightY={lightY}
+          setLightY={setLightY}
+          lightZ={lightZ}
+          setLightZ={setLightZ}
+          selected={selected}
+          setSelected={setSelected}
+          setCamTarget={setCamTarget}
+          onClose={handleClose}
+          posXRef={posXRef}
+          posYRef={posYRef}
+          posZRef={posZRef}
+          rotYRef={rotYRef}
+          polyCount={polyCount}
+          planetScales={planetScales}
+          setPlanetScales={setPlanetScales}
+        />
+      )}
 
-      <PropertyInfo
-        orbitSpeed={orbitSpeed}
-        setOrbitSpeed={setOrbitSpeed}
-        rotationSpeed={rotationSpeed}
-        setRotationSpeed={setRotationSpeed}
-        showStars={showStars}
-        setShowStars={setShowStars}
-        ambientIntensity={ambientIntensity}
-        setAmbientIntensity={setAmbientIntensity}
-        sunIntensity={sunIntensity}
-        setSunIntensity={setSunIntensity}
-        lightX={lightX}
-        setLightX={setLightX}
-        lightY={lightY}
-        setLightY={setLightY}
-        lightZ={lightZ}
-        setLightZ={setLightZ}
-        selected={selected}
-        setSelected={setSelected}
-        setCamTarget={setCamTarget}
-        onClose={handleClose}
-        posXRef={posXRef}
-        posYRef={posYRef}
-        posZRef={posZRef}
-        rotYRef={rotYRef}
-        polyCount={polyCount}
-      />
+      {narration && (
+        <AudioCaption
+          key={narration.key}
+          icon="🎙️"
+          text={narration.text}
+          speak={true}      
+          position="side"    
+          onDone={() => setNarration(null)}
+        />
+      )}
+
+      {!entered && <LandingPage onStart={handleStart} />}
     </div>
   );
 }

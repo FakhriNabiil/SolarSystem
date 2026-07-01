@@ -51,7 +51,6 @@ export default function SaturnRing({ radius }) {
         alphaMap={ringTexture}
         side={THREE.DoubleSide}
         depthWrite={false}
-        transparent
       />
     </mesh>
   );

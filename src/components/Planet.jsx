@@ -82,7 +82,7 @@ function setScale(target, sx, sy, sz) {
   return target;
 }
 
-export default function Planet({ data, onClick, orbitSpeedMultiplier = 1, rotationSpeedMultiplier = 1 }) {
+export default function Planet({ data, onClick, orbitSpeedMultiplier = 1, rotationSpeedMultiplier = 1, scaleMultiplier = { x: 1, y: 1, z: 1 }}) {
   const orbitRef = useRef();   // mesh planet -> menerima matriks gabungan M
 
   // Sudut-sudut dinamis (state animasi)
@@ -131,7 +131,8 @@ export default function Planet({ data, onClick, orbitSpeedMultiplier = 1, rotati
 
     // 4) Matriks Scaling S membesarkan unit sphere (radius geometri = 1)
     //    menjadi ukuran radius planet yang sesungguhnya.
-    setScale(S.current, data.radius, data.radius, data.radius);
+    //    Diperbarui dengan scaleMultiplier dari user.
+    setScale(S.current, data.radius * scaleMultiplier.x, data.radius * scaleMultiplier.y, data.radius * scaleMultiplier.z);
 
     // 5) Komposisi akhir: M = T · R · S  (scale -> rotate -> translate)
     M.current.multiplyMatrices(T.current, R.current).multiply(S.current);
