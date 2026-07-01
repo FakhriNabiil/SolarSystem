@@ -1,18 +1,30 @@
-import { useRef, useMemo } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useMemo } from "react";
 import { useTexture } from "@react-three/drei";
+import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
 
+/**
+ * Cincin Saturnus -- material KEMBALI ke meshBasicMaterial (unlit).
+ * Alasan: geometry cincin datar tipis, normal vector nyaris tegak lurus
+ * terhadap arah datang cahaya dari Matahari -> term (L·N) di Phong
+ * mendekati 0 -> cincin jadi hitam. Cincin partikel es/debu bersifat
+ * scattering (meneruskan & memantulkan cahaya sendiri), bukan permukaan
+ * opaque yang menerima Phong shading -- unlit adalah pilihan fisik yang tepat.
+ *
+ * anisotropy dinaikkan ke maxAnisotropy GPU (biasanya 16x) agar tekstur
+ * tidak blur saat dilihat dari sudut miring/oblique.
+ */
 export default function SaturnRing({ radius }) {
-  // 1. Load texture
+  const { gl } = useThree();
+  const maxAniso = gl.capabilities.getMaxAnisotropy();
+
   const ringTexture = useTexture("/textures/saturn_ring_alpha.png");
 
-  // 2. Set wrapping mode (taruh di sini, tepat setelah load texture)
   ringTexture.wrapS = THREE.ClampToEdgeWrapping;
   ringTexture.wrapT = THREE.RepeatWrapping;
+  ringTexture.anisotropy = maxAniso; // cegah blur saat dilihat oblique
   ringTexture.needsUpdate = true;
 
-  // 3. Buat geometry dengan UV remap
   const ringGeo = useMemo(() => {
     const innerR = radius * 1.4;
     const outerR = radius * 2.2;
@@ -32,7 +44,6 @@ export default function SaturnRing({ radius }) {
     return geo;
   }, [radius]);
 
-  // 4. Render mesh
   return (
     <mesh rotation={[Math.PI / 2.2, 0, 0]} geometry={ringGeo}>
       <meshBasicMaterial
@@ -40,8 +51,8 @@ export default function SaturnRing({ radius }) {
         alphaMap={ringTexture}
         side={THREE.DoubleSide}
         depthWrite={false}
+        transparent
       />
-      <pointLight intensity={0.8} distance={0} decay={1} />
     </mesh>
   );
 }
