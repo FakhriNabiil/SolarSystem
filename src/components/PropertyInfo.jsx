@@ -63,16 +63,14 @@ export default function PropertyInfo({
       {/* === Toggle button untuk panel Kiri (Skala) === */}
       <button
         onClick={() => setLeftPanelOpen((p) => !p)}
-        className={`absolute top-5 z-10 rounded-lg border border-purple-500 bg-purple-900/80 px-3 py-2 text-xs text-purple-200 transition-all duration-200 hover:bg-purple-800 ${
-          leftPanelOpen ? "left-75" : "left-5"
-        }`}
+        className="absolute top-5 left-5 z-20 rounded-lg border border-purple-500 bg-purple-900/80 px-3 py-2 text-xs text-purple-200 backdrop-blur-sm transition-all duration-200 hover:bg-purple-800"
       >
-        {leftPanelOpen ? "← Tutup" : "☰ Skala Planet"}
+        {leftPanelOpen ? "✕ Tutup" : "☰ Skala"}
       </button>
 
       {/* === Panel Skala di kiri === */}
       {leftPanelOpen && (
-        <div className="absolute top-0 left-0 z-5 h-full w-70 overflow-y-auto border-r border-purple-500 bg-purple-950/80 p-5 text-white backdrop-blur-sm">
+        <div className="absolute top-0 left-0 z-5 h-full w-70 max-w-[85vw] overflow-y-auto border-r border-purple-500 bg-purple-950/80 p-5 pt-20 text-white backdrop-blur-sm">
           <h3 className="mb-4 text-base font-semibold text-purple-200">
             📏 Skala Planet
           </h3>
@@ -142,16 +140,14 @@ export default function PropertyInfo({
       {/* === Toggle button untuk panel Kanan === */}
       <button
         onClick={() => setPanelOpen((p) => !p)}
-        className={`absolute top-5 z-10 rounded-lg border border-purple-500 bg-purple-900/80 px-3 py-2 text-xs text-purple-200 transition-all duration-200 hover:bg-purple-800 ${
-          panelOpen ? "right-75" : "right-5"
-        }`}
+        className="absolute top-5 right-5 z-20 rounded-lg border border-purple-500 bg-purple-900/80 px-3 py-2 text-xs text-purple-200 backdrop-blur-sm transition-all duration-200 hover:bg-purple-800"
       >
-        {panelOpen ? "→ Tutup" : "☰ Properti"}
+        {panelOpen ? "✕ Tutup" : "☰ Properti"}
       </button>
 
       {/* === Panel Properti di kanan === */}
       {panelOpen && (
-        <div className="absolute top-0 right-0 z-5 h-full w-70 overflow-y-auto border-l border-purple-500 bg-purple-950/80 p-5 text-white backdrop-blur-sm">
+        <div className="absolute top-0 right-0 z-5 h-full w-70 max-w-[85vw] overflow-y-auto border-l border-purple-500 bg-purple-950/80 p-5 pt-20 text-white backdrop-blur-sm">
           <h3 className="mb-4 text-base font-semibold text-purple-200">
             ⚙️ Properti Transformasi
           </h3>
@@ -307,7 +303,7 @@ export default function PropertyInfo({
       )}
 
       {selected && (
-        <div className="absolute bottom-0 left-1/2 w-full max-w-xl -translate-x-1/2 rounded-2xl border border-purple-500 bg-purple-900/60 px-6 py-4 text-center text-white">
+         <div className="absolute inset-x-2 bottom-2 z-10 mx-auto w-auto max-w-xl rounded-2xl border border-purple-500 bg-purple-900/60 px-4 py-4 text-center text-white backdrop-blur-sm sm:inset-x-auto sm:left-1/2 sm:w-full sm:-translate-x-1/2 sm:px-6">
           <h2 className="mb-2 text-xl font-bold">{selected.name}</h2>
           <p className="text-sm text-gray-300">{selected.info}</p>
 

@@ -130,7 +130,7 @@ export default function SolarSystem() {
   };
 
   return (
-    <div className="fixed top-0 left-0 w-screen h-screen bg-black">
+    <div className="fixed inset-0 h-full w-full overflow-hidden bg-black">
       <Canvas
         className="w-full h-full"
         camera={{ position: [0, 20, 40], fov: 60 }}
@@ -207,8 +207,8 @@ export default function SolarSystem() {
           key={narration.key}
           icon="🎙️"
           text={narration.text}
-          speak={true}      
-          position="side"    
+          speak={true}
+          position="top"
           onDone={() => setNarration(null)}
         />
       )}

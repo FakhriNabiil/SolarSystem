@@ -70,12 +70,12 @@ export default function AudioCaption({
 
   const posClass =
     position === "top"
-      ? "top-6 left-1/2 -translate-x-1/2"
-      : "bottom-30 left-6";
+      ? "top-6 left-1/2 w-[90vw] max-w-xs -translate-x-1/2 sm:w-auto"
+      : "bottom-30 left-6 max-w-[80vw] sm:max-w-xs";
 
   return (
     <div
-      className={`pointer-events-none absolute z-30 ${posClass} max-w-xs rounded-full border border-purple-500/50 bg-black/70 px-4 py-2 backdrop-blur-sm transition-all duration-500 ${
+      className={`pointer-events-none absolute z-30 ${posClass} rounded-2xl border border-purple-500/50 bg-black/70 px-4 py-2 backdrop-blur-sm transition-all duration-500 ${
         visible ? "opacity-100" : "translate-y-2 opacity-0"
       }`}
     >
