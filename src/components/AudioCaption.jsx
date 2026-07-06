@@ -70,7 +70,7 @@ export default function AudioCaption({
 
   const posClass =
     position === "top"
-      ? "top-6 left-1/2 w-[90vw] max-w-xs -translate-x-1/2 sm:w-auto"
+      ? "top-15 left-1/2 w-[90vw] max-w-xs -translate-x-1/2 sm:w-auto"
       : "bottom-30 left-6 max-w-[80vw] sm:max-w-xs";
 
   return (
