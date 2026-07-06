@@ -67,7 +67,7 @@ export default function SolarSystem() {
   const [narration, setNarration] = useState(null);
 
   // State untuk mengontrol apakah panel properti terbuka atau tertutup
-  const [panelOpen, setPanelOpen] = useState(true);
+  const [panelOpen, setPanelOpen] = useState(false);
 
   // State untuk menyimpan skala masing-masing planet
   const [planetScales, setPlanetScales] = useState({});

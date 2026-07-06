@@ -31,7 +31,7 @@ export default function PropertyInfo({
   planetScales,
   setPlanetScales,
 }) {
-  const [leftPanelOpen, setLeftPanelOpen] = useState(true);
+  const [leftPanelOpen, setLeftPanelOpen] = useState(false);
 
   const handleScaleChange = (axis, val) => {
     if (selected) {
