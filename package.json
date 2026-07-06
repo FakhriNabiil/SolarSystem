@@ -10,6 +10,9 @@
     "preview": "vite preview",
     "start": "npx serve -s dist"
   },
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "dependencies": {
     "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.6.0",
