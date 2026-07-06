@@ -8,10 +8,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "start": "npx serve -s dist -l ${PORT:-3000}"
-  },
-  "engines": {
-    "node": ">=20.19.0"
+    "start": "npm run dev"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.7",
